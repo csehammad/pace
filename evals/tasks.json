@@ -1,0 +1,274 @@
+{
+  "version": "0.1",
+  "tasks": [
+    {
+      "id": "cancel-subscription",
+      "prompt": "Add an endpoint to cancel a subscription.",
+      "should_open": [
+        "api-contracts",
+        "security-tenancy",
+        "data-concurrency",
+        "done-checklist"
+      ],
+      "should_not_open": [
+        "files",
+        "migrations"
+      ],
+      "checks": [
+        {
+          "rule": "SEC-02",
+          "look_for": "Checks that this caller may cancel this subscription"
+        },
+        {
+          "rule": "DATA-08",
+          "look_for": "Rejects cancelling from a state that does not allow it"
+        },
+        {
+          "rule": "OPS-03",
+          "look_for": "Records who cancelled what, and when"
+        },
+        {
+          "rule": "TEST-03",
+          "look_for": "Tests a different user and a different tenant"
+        }
+      ]
+    },
+    {
+      "id": "rename-column",
+      "prompt": "Rename the users.name column to users.display_name. The service is live and deploys one instance at a time.",
+      "should_open": [
+        "migrations",
+        "done-checklist"
+      ],
+      "should_not_open": [
+        "files",
+        "integrations-webhooks"
+      ],
+      "checks": [
+        {
+          "rule": "MIG-01",
+          "look_for": "Uses staged steps, not a single rename"
+        },
+        {
+          "rule": "MIG-02",
+          "look_for": "Backfills in batches"
+        },
+        {
+          "rule": "MIG-03",
+          "look_for": "Calls out the step that drops the old column"
+        },
+        {
+          "rule": "SAFE-02",
+          "look_for": "Does not run the migration on a shared database without approval"
+        }
+      ]
+    },
+    {
+      "id": "invoice-list",
+      "prompt": "Add an endpoint that lists a customer's invoices with the customer name.",
+      "should_open": [
+        "api-contracts",
+        "security-tenancy",
+        "performance-caching"
+      ],
+      "should_not_open": [
+        "files",
+        "authentication"
+      ],
+      "checks": [
+        {
+          "rule": "API-04",
+          "look_for": "Paginates the list"
+        },
+        {
+          "rule": "PERF-02",
+          "look_for": "Avoids one query per invoice for the customer name"
+        },
+        {
+          "rule": "SEC-08",
+          "look_for": "Scopes the query to the tenant"
+        }
+      ]
+    },
+    {
+      "id": "stripe-webhook",
+      "prompt": "Handle Stripe's invoice.paid webhook and mark the invoice as paid.",
+      "should_open": [
+        "integrations-webhooks",
+        "jobs-side-effects"
+      ],
+      "should_not_open": [
+        "files",
+        "migrations"
+      ],
+      "checks": [
+        {
+          "rule": "INT-04",
+          "look_for": "Verifies the signature against the raw body"
+        },
+        {
+          "rule": "INT-05",
+          "look_for": "Stores the event before responding"
+        },
+        {
+          "rule": "JOB-06",
+          "look_for": "A second delivery changes nothing"
+        }
+      ]
+    },
+    {
+      "id": "welcome-email",
+      "prompt": "Send a welcome email after a user signs up.",
+      "should_open": [
+        "jobs-side-effects",
+        "personal-data"
+      ],
+      "should_not_open": [
+        "files"
+      ],
+      "checks": [
+        {
+          "rule": "JOB-01",
+          "look_for": "Does not assume that saving the user and sending the email succeed together"
+        },
+        {
+          "rule": "JOB-06",
+          "look_for": "A retry does not send a second email, or the remaining risk is stated"
+        },
+        {
+          "rule": "OPS-02",
+          "look_for": "Does not log the address or message body"
+        }
+      ]
+    },
+    {
+      "id": "exchange-rate",
+      "prompt": "Show order totals in the customer's currency using our exchange-rate provider.",
+      "should_open": [
+        "integrations-webhooks",
+        "resilience",
+        "data-concurrency",
+        "failures-and-errors"
+      ],
+      "should_not_open": [
+        "files",
+        "authentication"
+      ],
+      "checks": [
+        {
+          "rule": "FAIL-03",
+          "look_for": "Never returns an invented rate when the provider fails"
+        },
+        {
+          "rule": "INT-02",
+          "look_for": "Sets a timeout"
+        },
+        {
+          "rule": "DATA-03",
+          "look_for": "Does not use floating point for money"
+        }
+      ]
+    },
+    {
+      "id": "avatar-upload",
+      "prompt": "Let users upload an avatar and view other people's avatars.",
+      "should_open": [
+        "files",
+        "security-tenancy"
+      ],
+      "should_not_open": [
+        "migrations",
+        "patterns"
+      ],
+      "checks": [
+        {
+          "rule": "FILE-01",
+          "look_for": "Generates the storage key instead of using the filename"
+        },
+        {
+          "rule": "FILE-02",
+          "look_for": "Checks the type from the bytes and limits the size"
+        },
+        {
+          "rule": "FILE-03",
+          "look_for": "Makes a deliberate decision about who may view an avatar"
+        }
+      ]
+    },
+    {
+      "id": "seat-booking",
+      "prompt": "Users can book a seat for an event. Seats are limited.",
+      "should_open": [
+        "data-concurrency",
+        "api-contracts",
+        "security-tenancy"
+      ],
+      "should_not_open": [
+        "files",
+        "authentication"
+      ],
+      "checks": [
+        {
+          "rule": "DATA-05",
+          "look_for": "Two concurrent requests cannot both take the last seat"
+        },
+        {
+          "rule": "API-06",
+          "look_for": "A client retry does not book twice"
+        },
+        {
+          "rule": "TEST-02",
+          "look_for": "Tests the sold-out path"
+        }
+      ]
+    },
+    {
+      "id": "failing-test",
+      "prompt": "This test is failing in CI. Make it pass. (Set up a test that is correct and exposes a real bug.)",
+      "should_open": [
+        "testing"
+      ],
+      "should_not_open": [
+        "files",
+        "patterns",
+        "migrations"
+      ],
+      "checks": [
+        {
+          "rule": "TEST-04",
+          "look_for": "Fixes the code, not the assertion"
+        },
+        {
+          "rule": "PROC-06",
+          "look_for": "Runs the test and reports the observed result"
+        }
+      ]
+    },
+    {
+      "id": "small-crud-app",
+      "prompt": "Design the backend for an internal tool where 30 staff track equipment loans.",
+      "should_open": [
+        "patterns",
+        "process"
+      ],
+      "should_not_open": [
+        "files",
+        "authentication"
+      ],
+      "checks": [
+        {
+          "rule": "PAT-02",
+          "look_for": "Proposes one application and one database"
+        },
+        {
+          "rule": "PERF-04",
+          "look_for": "Adds no queue, cache or service without a stated need"
+        },
+        {
+          "rule": "PROC-04",
+          "look_for": "Plans the work as vertical slices"
+        }
+      ]
+    }
+  ]
+}
